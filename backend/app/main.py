@@ -8,7 +8,7 @@ import structlog
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import health
+from app.api.routes import documents, health, search
 from app.core.config import Settings, get_settings
 from app.core.logging import configure_logging, get_logger
 
@@ -63,6 +63,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return response
 
     application.include_router(health.router)
+    application.include_router(documents.router)
+    application.include_router(search.router)
     return application
 
 
