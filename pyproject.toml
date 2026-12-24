@@ -1,6 +1,6 @@
 [project]
 name = "gdpr-rag-assistant"
-version = "0.3.0"
+version = "0.4.0"
 description = "GDPR-aware enterprise RAG assistant with PII redaction, hybrid search, and local-first LLM support."
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
