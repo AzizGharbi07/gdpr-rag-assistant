@@ -76,10 +76,33 @@ curl -X POST http://localhost:8000/api/v1/search \
   -d '{"query": "Aufbewahrungsfristen DSGVO", "top_k": 5, "mode": "hybrid"}'
 ```
 
+### API Examples (M3)
+
+```bash
+# Preview GDPR PII detection & redaction (nothing persisted)
+curl -X POST http://localhost:8000/api/v1/pii/redact \
+  -H "Content-Type: application/json" \
+  -d '{"text": "Herr Max Mustermann, IBAN DE89 3704 0044 0532 0130 00, max@example.de", "language": "de"}'
+
+# Grounded RAG chat (sync JSON with citations & PII summary)
+curl -X POST http://localhost:8000/api/v1/chat \
+  -H "Content-Type: application/json" \
+  -d '{"query": "Wie lange werden Belege aufbewahrt?", "language": "de"}'
+
+# Grounded RAG chat (Server-Sent Events streaming)
+curl -N -X POST http://localhost:8000/api/v1/chat/stream \
+  -H "Content-Type: application/json" \
+  -d '{"query": "Wie lange werden Belege aufbewahrt?", "language": "de"}'
+
+# Inspect GDPR audit logs (counts only) & query latency/cost traces
+curl http://localhost:8000/api/v1/audit/pii
+curl http://localhost:8000/api/v1/audit/traces
+```
+
 ## Milestone Progress
 
 - [x] **M1 (`v0.1.0`)**: Repo skeleton, PostgreSQL/`pgvector` schema & Alembic migrations, FastAPI app with GDPR config guardrails, structured logging, Docker Compose, and GitHub Actions CI.
 - [x] **M2 (`v0.2.0`)**: Document ingestion (PDF/Markdown/TXT), section-aware overlapping chunking, embedding client abstraction (`mock`/`ollama`/`openai`), idempotent SHA-256 pipeline, and hybrid full-text + `pgvector` retrieval (RRF).
-- [ ] **M3**: PII detection & redaction middleware (Microsoft Presidio / spaCy) + GDPR audit logging.
+- [x] **M3 (`v0.3.0`)**: Microsoft Presidio PII redaction with German recognizers (`DE_IBAN` MOD-97, phone, `DE_TAX_ID`, honorific/label names), GDPR audit logging (counts only), async LLM streaming (`mock`/`ollama`/`openai`), and SSE RAG chat endpoints.
 - [ ] **M4**: LLM streaming (SSE), clickable source citations, and React + Vite + TypeScript UI.
 - [ ] **M5**: Automated evaluation (`eval.py`), observability polish, and recruiter-ready docs/demos.

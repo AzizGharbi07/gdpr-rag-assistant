@@ -9,8 +9,9 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings
-from app.db.models import Document
+from app.db.models import Document, PiiAuditLog, QueryTrace
 from app.db.session import DEFAULT_DATABASE_URL, check_db_ready
+from app.services.audit import AuditRepository
 from app.services.embeddings import MockEmbeddingClient
 from app.services.ingestion import IngestionService
 from app.services.retrieval import HybridRetriever
@@ -122,4 +123,51 @@ def test_ingestion_and_hybrid_search_end_to_end() -> None:
                 doc = session.get(Document, doc_id)
                 if doc is not None:
                     session.delete(doc)
+            session.commit()
+
+
+def test_audit_repository_persists_pii_logs_and_query_traces() -> None:
+    url = os.getenv("DATABASE_URL", DEFAULT_DATABASE_URL)
+    engine = create_engine(url, pool_pre_ping=True)
+    req_id = f"it-{uuid.uuid4().hex[:12]}"
+
+    with Session(engine) as session:
+        repo = AuditRepository(session=session)
+        try:
+            created_logs = repo.record_pii_redactions(
+                request_id=req_id,
+                direction="egress_prompt",
+                counts_by_type={"DE_IBAN": 1, "EMAIL_ADDRESS": 2},
+                privacy_mode="external_redacted",
+                provider="openai",
+            )
+            assert len(created_logs) == 2
+
+            trace = repo.record_query_trace(
+                request_id=req_id,
+                privacy_mode="external_redacted",
+                llm_provider="openai",
+                model_name="gpt-4o-mini",
+                prompt_tokens=120,
+                completion_tokens=45,
+                retrieval_ms=10.5,
+                pii_ms=3.2,
+                llm_ms=250.0,
+                total_ms=263.7,
+                estimated_cost_usd=0.000045,
+                citation_count=2,
+                status="ok",
+            )
+            assert trace.request_id == req_id
+
+            logs, totals = repo.list_pii_audit_logs(limit=20)
+            assert any(log.request_id == req_id for log in logs)
+            assert totals.get("DE_IBAN", 0) >= 1
+            assert totals.get("EMAIL_ADDRESS", 0) >= 2
+
+            traces = repo.list_query_traces(limit=20)
+            assert any(item.request_id == req_id for item in traces)
+        finally:
+            session.query(PiiAuditLog).filter(PiiAuditLog.request_id == req_id).delete()
+            session.query(QueryTrace).filter(QueryTrace.request_id == req_id).delete()
             session.commit()
