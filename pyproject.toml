@@ -1,6 +1,6 @@
 [project]
 name = "gdpr-rag-assistant"
-version = "0.4.0"
+version = "1.0.0"
 description = "GDPR-aware enterprise RAG assistant with PII redaction, hybrid search, and local-first LLM support."
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
@@ -29,7 +29,7 @@ dev = [
 ]
 
 [tool.pytest.ini_options]
-pythonpath = ["backend"]
+pythonpath = ["backend", "."]
 testpaths = ["backend/tests"]
 addopts = "-ra"
 markers = [
@@ -39,7 +39,7 @@ markers = [
 [tool.ruff]
 target-version = "py312"
 line-length = 100
-src = ["backend"]
+src = ["backend", "eval", "scripts"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]

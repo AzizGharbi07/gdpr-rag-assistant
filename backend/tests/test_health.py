@@ -16,7 +16,7 @@ def test_health_returns_ok_and_generates_request_id(client: TestClient) -> None:
     assert data == {
         "status": "ok",
         "app": "gdpr-rag-assistant",
-        "version": "0.4.0",
+        "version": "1.0.0",
         "privacy_mode": "local",
         "llm_provider": "mock",
         "embedding_provider": "mock",

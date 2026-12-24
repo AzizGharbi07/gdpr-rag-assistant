@@ -7,7 +7,7 @@ vi.mock("../api/client", () => ({
   fetchHealth: vi.fn(async () => ({
     status: "ok",
     app: "gdpr-rag-assistant",
-    version: "0.4.0",
+    version: "1.0.0",
     privacy_mode: "local",
     llm_provider: "ollama",
     embedding_provider: "ollama",
