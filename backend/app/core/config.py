@@ -21,7 +21,7 @@ class Settings(BaseSettings):
     )
 
     app_name: str = "gdpr-rag-assistant"
-    app_version: str = "0.3.0"
+    app_version: str = "0.4.0"
     app_env: str = "development"
     log_level: str = "INFO"
     log_format: LogFormat = "console"
