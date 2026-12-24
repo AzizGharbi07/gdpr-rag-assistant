@@ -11,12 +11,15 @@ from app.services.ingestion.parsers import (
     parse_document,
     sanitize_text,
 )
+from app.services.ingestion.pipeline import IngestionResult, IngestionService
 
 __all__ = [
     "ChunkDraft",
     "DocumentTooLargeError",
     "EmptyDocumentError",
     "IngestionError",
+    "IngestionResult",
+    "IngestionService",
     "ParsedDocument",
     "ParsedSection",
     "UnsupportedFileTypeError",
