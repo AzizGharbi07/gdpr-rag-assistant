@@ -8,7 +8,7 @@ import structlog
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import documents, health, search
+from app.api.routes import audit, chat, documents, health, pii, search
 from app.core.config import Settings, get_settings
 from app.core.logging import configure_logging, get_logger
 
@@ -44,6 +44,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         call_next: Callable[[Request], Awaitable[Response]],
     ) -> Response:
         request_id = request.headers.get("X-Request-ID") or str(uuid.uuid4())
+        request.state.request_id = request_id
         structlog.contextvars.clear_contextvars()
         structlog.contextvars.bind_contextvars(request_id=request_id)
 
@@ -65,6 +66,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(health.router)
     application.include_router(documents.router)
     application.include_router(search.router)
+    application.include_router(chat.router)
+    application.include_router(pii.router)
+    application.include_router(audit.router)
     return application
 
 

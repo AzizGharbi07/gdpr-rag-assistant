@@ -8,9 +8,13 @@ from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
 from app.db.session import get_session_factory
+from app.services.audit import AuditRepository
 from app.services.documents import DocumentRepository
 from app.services.embeddings import EmbeddingClient, get_embedding_client
 from app.services.ingestion import IngestionService
+from app.services.llm import LlmClient, get_llm_client
+from app.services.pii import PiiRedactor, get_pii_redactor
+from app.services.rag import RagService
 from app.services.retrieval import HybridRetriever
 
 
@@ -37,6 +41,20 @@ def get_app_embedding_client(
     return get_embedding_client(settings)
 
 
+def get_app_pii_redactor(
+    settings: Annotated[Settings, Depends(get_app_settings)],
+) -> PiiRedactor:
+    """Return the cached Presidio PII redactor configured with the threshold."""
+    return get_pii_redactor(score_threshold=settings.pii_score_threshold)
+
+
+def get_app_llm_client(
+    settings: Annotated[Settings, Depends(get_app_settings)],
+) -> LlmClient:
+    """Build the configured async LLM client."""
+    return get_llm_client(settings)
+
+
 def get_ingestion_service(
     session: Annotated[Session, Depends(get_db_session)],
     embedding_client: Annotated[EmbeddingClient, Depends(get_app_embedding_client)],
@@ -53,6 +71,13 @@ def get_document_repository(
     return DocumentRepository(session=session)
 
 
+def get_audit_repository(
+    session: Annotated[Session, Depends(get_db_session)],
+) -> AuditRepository:
+    """Provide the GDPR audit and query trace repository."""
+    return AuditRepository(session=session)
+
+
 def get_hybrid_retriever(
     session: Annotated[Session, Depends(get_db_session)],
     embedding_client: Annotated[EmbeddingClient, Depends(get_app_embedding_client)],
@@ -60,3 +85,20 @@ def get_hybrid_retriever(
 ) -> HybridRetriever:
     """Provide the hybrid full-text + vector retriever."""
     return HybridRetriever(session=session, embedding_client=embedding_client, settings=settings)
+
+
+def get_rag_service(
+    retriever: Annotated[HybridRetriever, Depends(get_hybrid_retriever)],
+    pii_redactor: Annotated[PiiRedactor, Depends(get_app_pii_redactor)],
+    llm_client: Annotated[LlmClient, Depends(get_app_llm_client)],
+    audit_repo: Annotated[AuditRepository, Depends(get_audit_repository)],
+    settings: Annotated[Settings, Depends(get_app_settings)],
+) -> RagService:
+    """Provide the grounded, GDPR-aware RAG orchestrator."""
+    return RagService(
+        retriever=retriever,
+        pii_redactor=pii_redactor,
+        llm_client=llm_client,
+        audit_repo=audit_repo,
+        settings=settings,
+    )
