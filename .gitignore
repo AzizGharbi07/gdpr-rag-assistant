@@ -1,0 +1,40 @@
+# Roadmap (kept locally, not part of project repo)
+PORTFOLIO_ROADMAP.md
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Node / Frontend (for later milestones)
+node_modules/
+frontend/dist/
+frontend/.vite/
+npm-debug.log*
+
+# Docker / local data
+postgres_data/
+ollama_data/
+*.local
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
