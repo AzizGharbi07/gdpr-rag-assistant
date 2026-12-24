@@ -21,7 +21,7 @@ class Settings(BaseSettings):
     )
 
     app_name: str = "gdpr-rag-assistant"
-    app_version: str = "0.1.0"
+    app_version: str = "0.2.0"
     app_env: str = "development"
     log_level: str = "INFO"
     log_format: LogFormat = "console"
@@ -41,6 +41,13 @@ class Settings(BaseSettings):
     openai_embed_model: str = "text-embedding-3-small"
 
     embedding_dimension: int = 768
+
+    max_upload_bytes: int = 10_485_760
+    chunk_size_chars: int = 1000
+    chunk_overlap_chars: int = 150
+    embedding_batch_size: int = 32
+    retrieval_rrf_k: int = 60
+    retrieval_candidate_multiplier: int = 4
 
     database_url: str = "postgresql+psycopg://rag_app:change_me_app@localhost:5432/gdpr_rag"
     migration_database_url: str | None = None
@@ -62,6 +69,22 @@ class Settings(BaseSettings):
         ):
             raise ValueError("OPENAI_API_KEY is required when using the external OpenAI provider.")
 
+        return self
+
+    @model_validator(mode="after")
+    def validate_pipeline_tuning(self) -> Settings:
+        if self.max_upload_bytes <= 0:
+            raise ValueError("max_upload_bytes must be greater than 0.")
+        if self.chunk_size_chars < 100:
+            raise ValueError("chunk_size_chars must be at least 100.")
+        if self.chunk_overlap_chars < 0 or self.chunk_overlap_chars >= self.chunk_size_chars:
+            raise ValueError("chunk_overlap_chars must satisfy 0 <= overlap < chunk_size_chars.")
+        if self.embedding_batch_size < 1:
+            raise ValueError("embedding_batch_size must be at least 1.")
+        if self.retrieval_rrf_k < 1:
+            raise ValueError("retrieval_rrf_k must be at least 1.")
+        if self.retrieval_candidate_multiplier < 1:
+            raise ValueError("retrieval_candidate_multiplier must be at least 1.")
         return self
 
 
