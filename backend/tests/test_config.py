@@ -69,3 +69,12 @@ def test_external_redacted_mode_with_key_succeeds_and_masks_secret() -> None:
     assert settings.openai_api_key is not None
     assert secret not in repr(settings)
     assert secret not in repr(settings.openai_api_key)
+
+
+def test_chunk_overlap_must_be_smaller_than_chunk_size() -> None:
+    with pytest.raises(ValidationError, match="chunk_overlap_chars"):
+        Settings(
+            _env_file=None,
+            chunk_size_chars=500,
+            chunk_overlap_chars=500,
+        )

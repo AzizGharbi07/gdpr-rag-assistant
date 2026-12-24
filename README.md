@@ -59,10 +59,27 @@ Verify the stack:
 - Liveness: `GET http://localhost:8000/health`
 - Readiness (DB + `pgvector`): `GET http://localhost:8000/ready`
 
+### API Examples (M2)
+
+```bash
+# Upload a Markdown, TXT, or PDF document (idempotent by SHA-256)
+curl -X POST http://localhost:8000/api/v1/documents/upload \
+  -F "file=@policy.md" \
+  -F "language=de"
+
+# List indexed documents
+curl http://localhost:8000/api/v1/documents
+
+# Hybrid full-text + pgvector search (RRF)
+curl -X POST http://localhost:8000/api/v1/search \
+  -H "Content-Type: application/json" \
+  -d '{"query": "Aufbewahrungsfristen DSGVO", "top_k": 5, "mode": "hybrid"}'
+```
+
 ## Milestone Progress
 
 - [x] **M1 (`v0.1.0`)**: Repo skeleton, PostgreSQL/`pgvector` schema & Alembic migrations, FastAPI app with GDPR config guardrails, structured logging, Docker Compose, and GitHub Actions CI.
-- [ ] **M2**: Document ingestion, chunking, and hybrid full-text + `pgvector` retrieval (RRF).
+- [x] **M2 (`v0.2.0`)**: Document ingestion (PDF/Markdown/TXT), section-aware overlapping chunking, embedding client abstraction (`mock`/`ollama`/`openai`), idempotent SHA-256 pipeline, and hybrid full-text + `pgvector` retrieval (RRF).
 - [ ] **M3**: PII detection & redaction middleware (Microsoft Presidio / spaCy) + GDPR audit logging.
 - [ ] **M4**: LLM streaming (SSE), clickable source citations, and React + Vite + TypeScript UI.
 - [ ] **M5**: Automated evaluation (`eval.py`), observability polish, and recruiter-ready docs/demos.
