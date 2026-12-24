@@ -31,6 +31,9 @@ jobs:
       - name: Run unit tests
         run: uv run pytest -m "not integration" --cov=app --cov-report=term-missing
 
+      - name: Run automated RAG & GDPR evaluation gate
+        run: uv run python eval/eval.py --mode offline --top-k 3 --min-mrr 0.7 --min-faithfulness 0.7 --max-pii-leaks 0
+
   db-migration-and-integration:
     runs-on: ubuntu-latest
     services:

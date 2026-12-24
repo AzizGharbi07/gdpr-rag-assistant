@@ -30,13 +30,11 @@ _PERSON_HONORIFIC_PATTERN = (
     r"[A-ZÄÖÜ][a-zäöüß-]+\s+[A-ZÄÖÜ][a-zäöüß-]+\b"
 )
 _PERSON_LABEL_PATTERN = (
-    r"(?<=Ansprechpartner:\s)[A-ZÄÖÜ][a-zäöüß-]+\s+[A-ZÄÖÜ][a-zäöüß-]+\b"
-    r"|(?<=Kontakt:\s)[A-ZÄÖÜ][a-zäöüß-]+\s+[A-ZÄÖÜ][a-zäöüß-]+\b"
-    r"|(?<=Sachbearbeiter:\s)[A-ZÄÖÜ][a-zäöüß-]+\s+[A-ZÄÖÜ][a-zäöüß-]+\b"
-    r"|(?<=Bearbeiter:\s)[A-ZÄÖÜ][a-zäöüß-]+\s+[A-ZÄÖÜ][a-zäöüß-]+\b"
-    r"|(?<=Mitarbeiter:\s)[A-ZÄÖÜ][a-zäöüß-]+\s+[A-ZÄÖÜ][a-zäöüß-]+\b"
-    r"|(?<=Name:\s)[A-ZÄÖÜ][a-zäöüß-]+\s+[A-ZÄÖÜ][a-zäöüß-]+\b"
+    r"(?:(?<=Ansprechpartner:\s)|(?<=Kontakt:\s)|(?<=Sachbearbeiter:\s)"
+    r"|(?<=Bearbeiter:\s)|(?<=Mitarbeiter:\s)|(?<=Name:\s)|(?<=Contact:\s))"
+    r"(?:(?:Dr\.|Prof\.)\s+)?[A-ZÄÖÜ][a-zäöüß-]+\s+[A-ZÄÖÜ][a-zäöüß-]+\b"
 )
+_EMAIL_PATTERN = r"\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b"
 
 
 def is_valid_iban(iban: str) -> bool:
@@ -126,6 +124,21 @@ class ContextualPersonRecognizer(PatternRecognizer):
         )
 
 
+class StrictEmailRecognizer(PatternRecognizer):
+    """Detects emails including private/RFC-2606 TLDs (.example, .internal, .local)."""
+
+    def __init__(self, supported_language: str = "de") -> None:
+        super().__init__(
+            supported_entity="EMAIL_ADDRESS",
+            name=f"StrictEmailRecognizer_{supported_language}",
+            supported_language=supported_language,
+            patterns=[
+                Pattern(name="email_rfc", regex=_EMAIL_PATTERN, score=0.85),
+            ],
+            context=["email", "e-mail", "mail", "kontakt", "contact"],
+        )
+
+
 def build_german_recognizers(language: str) -> list[PatternRecognizer]:
     """Instantiate all custom German/EU compliance recognizers for a language."""
     return [
@@ -133,4 +146,5 @@ def build_german_recognizers(language: str) -> list[PatternRecognizer]:
         GermanPhoneRecognizer(supported_language=language),
         GermanTaxIdRecognizer(supported_language=language),
         ContextualPersonRecognizer(supported_language=language),
+        StrictEmailRecognizer(supported_language=language),
     ]
