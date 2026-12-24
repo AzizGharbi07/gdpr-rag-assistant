@@ -56,8 +56,25 @@ docker compose --profile local-llm up --build
 ```
 
 Verify the stack:
+- Web UI (React + Vite + Nginx): `http://localhost:5173`
 - Liveness: `GET http://localhost:8000/health`
 - Readiness (DB + `pgvector`): `GET http://localhost:8000/ready`
+
+### Frontend Local Dev (with Vite proxy to port 8000)
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Frontend verification:
+
+```bash
+npm --prefix frontend run typecheck
+npm --prefix frontend test
+npm --prefix frontend run build
+```
 
 ### API Examples (M2)
 
@@ -104,5 +121,5 @@ curl http://localhost:8000/api/v1/audit/traces
 - [x] **M1 (`v0.1.0`)**: Repo skeleton, PostgreSQL/`pgvector` schema & Alembic migrations, FastAPI app with GDPR config guardrails, structured logging, Docker Compose, and GitHub Actions CI.
 - [x] **M2 (`v0.2.0`)**: Document ingestion (PDF/Markdown/TXT), section-aware overlapping chunking, embedding client abstraction (`mock`/`ollama`/`openai`), idempotent SHA-256 pipeline, and hybrid full-text + `pgvector` retrieval (RRF).
 - [x] **M3 (`v0.3.0`)**: Microsoft Presidio PII redaction with German recognizers (`DE_IBAN` MOD-97, phone, `DE_TAX_ID`, honorific/label names), GDPR audit logging (counts only), async LLM streaming (`mock`/`ollama`/`openai`), and SSE RAG chat endpoints.
-- [ ] **M4**: LLM streaming (SSE), clickable source citations, and React + Vite + TypeScript UI.
+- [x] **M4 (`v0.4.0`)**: React + Vite + TypeScript UI with live SSE streaming, clickable inline citations, PII Redaction Lab, document upload/management, GDPR audit & trace dashboard, Nginx Docker image, and CI job.
 - [ ] **M5**: Automated evaluation (`eval.py`), observability polish, and recruiter-ready docs/demos.
