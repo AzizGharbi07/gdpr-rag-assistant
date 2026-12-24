@@ -21,7 +21,7 @@ class Settings(BaseSettings):
     )
 
     app_name: str = "gdpr-rag-assistant"
-    app_version: str = "0.2.0"
+    app_version: str = "0.3.0"
     app_env: str = "development"
     log_level: str = "INFO"
     log_format: LogFormat = "console"
@@ -30,6 +30,9 @@ class Settings(BaseSettings):
     llm_provider: ProviderType = "ollama"
     embedding_provider: ProviderType = "ollama"
     pii_redaction_enabled: bool = True
+    pii_score_threshold: float = 0.5
+    rag_default_top_k: int = 5
+    rag_default_temperature: float = 0.1
 
     ollama_base_url: str = "http://ollama:11434"
     ollama_chat_model: str = "llama3.2:3b"
@@ -85,6 +88,12 @@ class Settings(BaseSettings):
             raise ValueError("retrieval_rrf_k must be at least 1.")
         if self.retrieval_candidate_multiplier < 1:
             raise ValueError("retrieval_candidate_multiplier must be at least 1.")
+        if not 0.0 <= self.pii_score_threshold <= 1.0:
+            raise ValueError("pii_score_threshold must be between 0.0 and 1.0.")
+        if self.rag_default_top_k < 1:
+            raise ValueError("rag_default_top_k must be at least 1.")
+        if not 0.0 <= self.rag_default_temperature <= 1.0:
+            raise ValueError("rag_default_temperature must be between 0.0 and 1.0.")
         return self
 
 
