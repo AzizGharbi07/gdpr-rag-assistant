@@ -1,3 +1,3 @@
-from app.api.routes import health
+from app.api.routes import documents, health, search
 
-__all__ = ["health"]
+__all__ = ["documents", "health", "search"]

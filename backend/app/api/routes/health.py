@@ -5,16 +5,12 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Request, status
 from fastapi.responses import JSONResponse
 
-from app.core.config import Settings, get_settings
+from app.api.dependencies import get_app_settings
+from app.core.config import Settings
 from app.db.session import check_db_ready, get_session_factory
 from app.schemas.health import HealthResponse, ReadinessResponse
 
 router = APIRouter(tags=["health"])
-
-
-def get_app_settings(request: Request) -> Settings:
-    """Resolve app-scoped settings, falling back to cached environment settings."""
-    return getattr(request.app.state, "settings", None) or get_settings()
 
 
 def get_db_readiness(request: Request) -> tuple[bool, bool, str | None]:
