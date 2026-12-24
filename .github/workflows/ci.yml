@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  lint-and-unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv and Python 3.12
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Lint with ruff
+        run: uv run ruff check .
+
+      - name: Check formatting with ruff
+        run: uv run ruff format --check .
+
+      - name: Run unit tests
+        run: uv run pytest -m "not integration" --cov=app --cov-report=term-missing
+
+  db-migration-and-integration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: rag_admin
+          POSTGRES_PASSWORD: change_me_admin
+          POSTGRES_DB: gdpr_rag
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U rag_admin -d gdpr_rag"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      MIGRATION_DATABASE_URL: postgresql+psycopg://rag_admin:change_me_admin@localhost:5432/gdpr_rag
+      DATABASE_URL: postgresql+psycopg://rag_admin:change_me_admin@localhost:5432/gdpr_rag
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv and Python 3.12
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Test Alembic upgrade, downgrade, and re-upgrade
+        run: |
+          uv run alembic -c backend/alembic.ini upgrade head
+          uv run alembic -c backend/alembic.ini downgrade base
+          uv run alembic -c backend/alembic.ini upgrade head
+
+      - name: Run database integration tests
+        run: uv run pytest -m integration -v
