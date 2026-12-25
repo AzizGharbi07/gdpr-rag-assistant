@@ -1,0 +1,9 @@
+scanners:
+  - secrets
+  - container
+
+fail_on: high
+
+# Exclude intentional unit-test mock API keys; all production code & Dockerfiles stay strictly gated.
+exclude_paths:
+  - backend/tests/**

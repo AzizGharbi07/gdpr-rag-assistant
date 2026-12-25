@@ -102,3 +102,21 @@ jobs:
 
       - name: Build production bundle
         run: npm run build
+
+  security-gate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run secgate security scan
+        uses: AzizGharbi07/secgate@v1
+        with:
+          path: "."
+          scanners: "secrets,container"
+          fail-on: "high"
+          upload-sarif: "true"
+          sarif-category: "secgate-gdpr-rag"
