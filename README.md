@@ -1,5 +1,13 @@
 # GDPR-Aware Enterprise RAG Assistant (`v1.0.0`)
 
+[![CI](https://github.com/AzizGharbi07/gdpr-rag-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/AzizGharbi07/gdpr-rag-assistant/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?logo=fastapi&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16%20%2B%20pgvector-4169E1?logo=postgresql&logoColor=white)
+![Presidio](https://img.shields.io/badge/Microsoft%20Presidio-GDPR%20PII-0F766E)
+![React](https://img.shields.io/badge/React-TypeScript%20%2B%20Vite-61DAFB?logo=react&logoColor=black)
+![License](https://img.shields.io/badge/License-MIT-green)
+
 A production-structured Retrieval-Augmented Generation (RAG) system designed for German and EU enterprise environments, solving the two biggest blockers to AI adoption: **data privacy (GDPR / EU AI Act)** and **hallucinations**.
 
 Built with **Python 3.12 · FastAPI · PostgreSQL 16 (`pgvector`) · Microsoft Presidio · Ollama / OpenAI-compatible SSE · React + Vite + TypeScript · Docker Compose · GitHub Actions CI**.
